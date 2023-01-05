@@ -1,3 +1,9 @@
+| **Integrantes**  | **Docente**     |
+|------------------|-----------------|
+| Jonathan Coronel | Manuel Valarezo |
+| Orly Flores      | Jorge López     |
+| Oliver Pinos     | Jorge López     |
+
 | **Nombre de columna** | **Tipo de dato** | **Propósito**                                                                | **Observaciones**                                                                                                                                                                        |
 |-----------------------|------------------|------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | index                 | Int              | Almacenar el Primary Key de la tabla.                                        | Cuenta numérica que empieza desde el 0, nunca se repite y no puede ser nulo.                                                                                                             |
