@@ -35,10 +35,12 @@
 | crew                  | JSON             | Almacenar las personas encargadas en la producción de la película.           | Se almacena el nombre, género, departamento, trabajo, credit_id y su id de cada persona que haya participado en la producción de la película.                                            |
 | director              | String           | Almacenar el director de la película.                                        | Hay películas las cuales no cuentan con un director.                                                                                                                                     |
 
+no final
 ## **Lectura del CSV**
-
+Para realizar la lectura del CSV movie_dataset se ha utilizado la librería "scala-csv" y la librería ya integrada "File", gracias a estas dos librerías se ha podido leer el archivo CSV, lo que se ha hecho es usar la sentencia CSVReader y abrir el archivo usando File, luego de esto se ha podido guardar la data que hemos leído del CSV en una variable* a la cual se deberá especificar que también tiene que almacenar los títulos de la columna, y para finalizar, la variable* anterior se ha guardado en otra variable* la cual usaremos para realizar los análisis exploratorios.
 ## **Análisis exploratorio**
-
+Para realizar los análisis exploratorios se han divido las columnas del CSV en tres secciones: Columnas numéricas, Columnas de texto y Columnas JSON, esto se ha hecho porque las 3 columnas se deben trabajar de forma distinta.
+Para las Columnas numéricas, se ha 
 ## **Limpieza**
 
 ## **Trabajo con base de datos**
