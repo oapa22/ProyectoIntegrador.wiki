@@ -1,8 +1,12 @@
+# Proyecto Integrador
+
 | **Integrantes**  | **Docente**     |
 |------------------|-----------------|
 | Jonathan Coronel | Manuel Valarezo |
 | Orly Flores      | Jorge López     |
 | Oliver Pinos     | Jorge López     |
+
+## **Drescripción de los datos**
 
 | **Nombre de columna** | **Tipo de dato** | **Propósito**                                                                | **Observaciones**                                                                                                                                                                        |
 |-----------------------|------------------|------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -30,3 +34,11 @@
 | cast                  | String           | Almacenar los actores de la película.                                        | Se pueden almacenar 0 o más actores, los cuales están separados por un espacio.                                                                                                          |
 | crew                  | JSON             | Almacenar las personas encargadas en la producción de la película.           | Se almacena el nombre, género, departamento, trabajo, credit_id y su id de cada persona que haya participado en la producción de la película.                                            |
 | director              | String           | Almacenar el director de la película.                                        | Hay películas las cuales no cuentan con un director.                                                                                                                                     |
+
+## **Lectura del CSV**
+
+## **Análisis exploratorio**
+
+## **Limpieza**
+
+## **Trabajo con base de datos**
