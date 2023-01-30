@@ -40,8 +40,11 @@ no final
 Para realizar la lectura del CSV movie_dataset se ha utilizado la librería "scala-csv" y la librería ya integrada "File", gracias a estas dos librerías se ha podido leer el archivo CSV, lo que se ha hecho es usar la sentencia CSVReader y abrir el archivo usando File, luego de esto se ha podido guardar la data que hemos leído del CSV en una variable* a la cual se deberá especificar que también tiene que almacenar los títulos de las columnas, y para finalizar, la variable* anterior se ha guardado en otra variable* la cual usaremos para realizar los análisis exploratorios.
 ## **Análisis exploratorio**
 Para realizar los análisis exploratorios se han divido las columnas del CSV en tres secciones: Columnas numéricas, Columnas de texto y Columnas JSON, esto se ha hecho porque las 3 columnas se deben trabajar de forma distinta.
+
 Para las Columnas numéricas, se han hecho estadísticas básicas, las cuales son el mayor, menor y el promedio de los valores numéricos, sin embargo, para muchas de estas columnas las filas que contengan valores "0" no son relevantes en las estadísticas, entonces, se ha omitido dicho valor y se han hecho las estadísticas sin tener en cuenta el valor "0". Se han omitido las columnas "id" e "index", ya que, aunque son datos numéricos, dichos datos actúan como un identificador, y no un valor que tenga que ser analizado para realizar las estadísticas básicas.
+
 Para las Columnas de texto, se han hecho distribuciones de frecuencia, en donde especificamos el datos que más o menos se repitan entre las distintas películas.
+
 Para las Columnas JSON, se ha tenido que realizar una investigación aparte sobre como manejar el formato JSON y buscar una librería que nos ayude a realizar este trabajo, entonces, se ha decidido trabajar con la librería "play-json", la cual nos ayudará a convertir una cadena de texto en un dato tipo JSON, para así poder manejar los datos que contiene el JSON de forma individual,
 ## **Limpieza**
 
