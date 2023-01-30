@@ -47,7 +47,9 @@ Para las Columnas de texto, se han hecho distribuciones de frecuencia, en donde 
 
 Para las Columnas JSON, se ha tenido que realizar una investigación aparte sobre como manejar el formato JSON y buscar una librería que nos ayude a realizar este trabajo, entonces, se ha decidido trabajar con la librería "play-json", la cual nos ayudará a convertir una cadena de texto en un dato tipo JSON, para así poder manejar los datos que contiene el JSON de forma individual, para este caso, aunque hayan datos dentro del JSON los cuales son numéricos, son solo un identificador, y se deben de omitir a la hora de realizar las estadísticas básicas, entonces, se deberán manejar los datos del JSON de igual forma que se ha hecho con las Columnas de texto, es decir, se deben de realizar las distribuciones de frecuencia.
 
-Para realizar los gráficos se ha usado la librería "evilplot"
-## **Limpieza**
+Para realizar los gráficos se ha usado la librería "evilplot", dicha librería nos da la opción de hacer distintos tipos de gráficos, como un gráfico de barras o gráficos de pastel. Para la mayoría de las columnas, se ha decidido realizar los gráficos en base a un top 10 de mayores y menores apariciones de los datos dentro de las películas, los cuales se muestran a continuación:
 
+*graficos*
+## **Limpieza**
+Dentro del CSV existen dos columnas las cuales tienen que ser limpiadas, las cuales son "cast" y "crew". En el caso de la columna "cast", el problema que tiene es que los nombres de los actores no tienen un separador en específico, sino que están separados por un espacio, entonces, si usamos el espacio como un separador, se separarán el nombre de los apellidos de los actores, además, hay actores los cuales tienen solo un nombre, o también, actores que contengan más de tres nombres. Para solucionar este problema se ha usado 
 ## **Trabajo con base de datos**
