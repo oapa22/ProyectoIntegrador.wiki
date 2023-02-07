@@ -56,6 +56,8 @@ Debemos de recordar que siempre tenemos que cerrar la variable que usamos para a
 Para poder trabajar con los datos tipo JSON deberemos de importar una librería más, en nuestro caso se ha usado la librería “play-json”, ya que se nos hace muy intuitiva y sencilla de usar, a continuación, se mostrarán las sentencias necesarias para poder importar dicha librería.
 ```Scala
 libraryDependencies += "com.typesafe.play" %% "play-json" % "2.9.3"
+```
+```Scala
 import play.api.libs.json._
 import play.api.libs.json.{JsArray, JsValue, Json}
 ```
