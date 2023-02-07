@@ -73,8 +73,29 @@ Para las Columnas JSON, se ha tenido que realizar una investigación aparte sobr
 Para realizar los gráficos se ha usado la librería "evilplot", dicha librería nos da la opción de hacer distintos tipos de gráficos, como un gráfico de barras o gráficos de pastel. Para la mayoría de las columnas, se ha decidido realizar los gráficos en base a un top 10 de mayores y menores apariciones de los datos dentro de las películas, los cuales se muestran a continuación:
 
 ## **Limpieza**
-Dentro del CSV existen dos columnas las cuales tienen que ser limpiadas, las cuales son "cast" y "crew". En el caso de la columna "cast", el problema que tiene es que los nombres de los actores no tienen un separador en específico, sino que están separados por un espacio, entonces, si usamos el espacio como un separador, se separarán el nombre de los apellidos de los actores, además, hay actores los cuales tienen solo un nombre, o también, actores que contengan más de tres nombres. Para solucionar este problema se ha usado el servicio de "MeaningCloud", el cual nos permite mandar la cadena de texto con los nombres de los actores y el servicio separará los actores. Para esto se deberá importar la librería "requests", perteneciente al servicio de "MeaningCloud". Para utilizar el servicio dentro de nuestro proyecto se ha creado una función la cual permite separar el nombre de los actores, en dicha función se necesita nuestra API KEY, la cual la podremos obtener desde la página de "MeaningCloud", luego, se llama a la función haciendo un mapeo con las filas de cada una de las películas. Como resultado obtendremos una lista de los nombres de los actores y la id de la película en donde actúan.
-
-En el caso de la columna "crew", el problema es que el JSON tiene un formato el cual no es válido para el lenguaje Scala, entonces, da error a la hora de convertirlo a tipo JSON usando la librería "play-json", se esta usando una comilla simple (') en vez de comilla doble (") para delimitar los campos. A simple vista, el problema se arregla reemplazando la comilla simple por una comilla doble, sin embargo, existen tres casos en los cuales esta solución no funciona.
-En el primer caso, cuando el nombre de la persona lleva una comilla simple, a la hora de realizar el reemplazo, el dato queda con una comilla doble en medio del nombre, la cual delimita el final del dato, cuando ese no es el verdadero final.
+Se han definido distintos tipos de limpieza que se realizarán. En primer lugar, tenemos a las columnas numéricas y de texto, uno de los problemas encontradas con estas columnas es que hay datos vacíos, y a la hora de hacer análisis descriptivos ese dato vacío nos lanzará una excepción. Para arreglar este problema, debemos de aplicar un filter, el cual omitirá los datos que estén vacíos, como se muestra a continuación.
+```Scala
+data.flatMap(x => x.get("runtime")).filter(x => x.nonEmpty)
+```
+Sin embargo, existen cadenas de tipo texto que no tiene un separador en específico, es decir, sus datos no están separados por una coma y no se sabe cuando es el final o el inició del siguiente dato. Esto ocurre con las columnas genre y cast.
+En el caso de la columna genre, como primer paso debemos usar el filter anterior para omitir las filas con datos vacíos, el paso siguiente es buscar en dicha columna cuales son los datos que deberían de ir juntos, en este caso, nos encontramos con “Science Fiction” y “TV Movie”, si no hicieramos la limpieza, estos datos se contarían por separado, cuando claramente tienen que ir juntos. Para solucionar esto, se ha usado la función replace, la cual nos permite encontrar los datos descritos anteriormente, para luego poder reemplazarlos por el mismo dato pero incluimos un guión en medio de las dos palabras, esto con el propósito de que el dato se tome como uno solo. Seguido de esto, debemos de separar todos los datos entre sí, para ello se ha usado la función split, lo que hace esta función es separar los datos que se encuentran dentro de una lista, para ello debemos de definirle el separador que se usará, en nuestro caso, genre está separado solo por espacios, por esta razón es que se le ha explicado a la función que separe los datos usando el espacio como separador. Gracias a dicha función ya tenemos todos los datos separados. Como resultado, el cual se muestra en la siguiente sentencia de código, tenemos una variable la cual almacena todos los tipos de géneros distintos que puede adquirir una película.
+```Scala
+val preGenreData = data
+.flatMap(x => x.get("genres"))
+.filter(_.nonEmpty)
+.map(x => x.replace("Science Fiction", "Science-Fiction"))
+.map(x => x.replace("TV Movie", "TV-Movie"))
+.flatMap(x => x.split(" "))
+.distinct
+.sorted
+```
+Ahora es el turno de la columna cast, esta columna almacena los nombres de los actores que han participado en la película, el problema con ella es que, de igual forma que con la columna genre, no tiene un separador en específico, sus datos están solo separados por un espacio y no se sabe el inicio y final de cada dato. 
+En este caso la solución se complicó un poco. Para poder solucionar este problema, se ha tenido que recurrir a un servicio externo de nombre MeaningCloud, lo que haremos en este servicio es consultar cada fila de la columna cast, y, con ayuda de la inteligencia artificial, separaremos los nombres de cada actor mediante una coma. El primer paso es importar la librería del servicio, tal como se muestra a continuación.
+```Scala
+libraryDependencies += "com.lihaoyi" %% "requests" % "0.8.0"
+```
+```Scala
+import requests.Response
+```
+Una vez importada la librería podemos empezar a trabajar con el servicio MeaningCloud, para ello usaremos una sentencia de código la cual, con cada fila de la columna que mandemos al servicio, nos devolverá una nueva lista, la misma fila mandada anteriormente con la diferencia de que dicha fila si está separada por comas. El código a usar se encuentra en la figura siguiente, donde habrá que rellenar el apartado “key” con la con la API-KEY que se genera al crearse una cuenta de MeaningCloud.
 ## **Trabajo con base de datos**
