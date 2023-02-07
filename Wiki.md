@@ -77,6 +77,15 @@ Se han definido distintos tipos de limpieza que se realizarán. En primer lugar,
 ```Scala
 data.flatMap(x => x.get("runtime")).filter(x => x.nonEmpty)
 ```
+Además de esto, en la columna director existen nombres los cuales tienen caracteres unicode que reemplazan caracteres especiales, como las tildes o la letra "ñ". Un ejemplo de este problema se encuentra en el nombre Alejandro Gonz\u00e1lez I\u00f1\u00e1rritu, este nombre si estuviera bien formateado lo leeríamos como Alejandro González Iñárritu. Para solucionar este problema, debemos de hacer uso del método processEscapes, el cual se encuentra dentro de la clase StringContext, el código a usar se muestra a continuación.
+```Scala
+  val preDirectorData = data
+    .flatMap(x => x.get("director"))
+    .filter(_.nonEmpty)
+    .map(StringContext.processEscapes)
+    .distinct
+    .sorted
+```
 Sin embargo, existen cadenas de tipo texto que no tiene un separador en específico, es decir, sus datos no están separados por una coma y no se sabe cuando es el final o el inició del siguiente dato. Esto ocurre con las columnas genre y cast.
 En el caso de la columna genre, como primer paso debemos usar el filter anterior para omitir las filas con datos vacíos, el paso siguiente es buscar en dicha columna cuales son los datos que deberían de ir juntos, en este caso, nos encontramos con “Science Fiction” y “TV Movie”, si no hicieramos la limpieza, estos datos se contarían por separado, cuando claramente tienen que ir juntos. Para solucionar esto, se ha usado la función replace, la cual nos permite encontrar los datos descritos anteriormente, para luego poder reemplazarlos por el mismo dato pero incluimos un guión en medio de las dos palabras, esto con el propósito de que el dato se tome como uno solo. Seguido de esto, debemos de separar todos los datos entre sí, para ello se ha usado la función split, lo que hace esta función es separar los datos que se encuentran dentro de una lista, para ello debemos de definirle el separador que se usará, en nuestro caso, genre está separado solo por espacios, por esta razón es que se le ha explicado a la función que separe los datos usando el espacio como separador. Gracias a dicha función ya tenemos todos los datos separados. Como resultado, el cual se muestra en la siguiente sentencia de código, tenemos una variable la cual almacena todos los tipos de géneros distintos que puede adquirir una película.
 ```Scala
@@ -189,3 +198,14 @@ Luego de tener listas las funciones procederemos a la limpieza de la columna cre
 ```
 Como se puede apreciar, se han llamado a las funciones por un orden en específico, siendo el patrón dos el primero en ser llamado, para luego seguir con el patrón uno y finalizar con el patrón tres, esto se hace porque, de llamarlos en un orden distinto, los caracteres a reemplazar no serían reemplazados correctamente, provocando así que la fila se vuelva un JSON no válido. Una vez terminada la limpieza de la columna crew, se ha finalizado con la limpieza de datos desde el lenguaje de programación Scala. 
 ## **Trabajo con base de datos**
+Antes que nada, para poder realizar la tarea de población de la base de datos es necesario que ya tengamos nuestra base de datos bien definida, incluyendo sus relaciones, en específico, la relación de muchos a muchos. Esto es porque en dicha relación se debe de crear una tabla adicional entre las dos tablas necesarias.
+
+Lo primero que debemos de hacer es importar las librerías que nos ayudarán en este proceso de carga de datos. Entre ellas tenemos a scalikejdb, mysql-connector-j y por último logback-classic. Entre ellas, la que más nos interesa es mysql-connector-j, ya que gracias a esa librería nos podremos conectar a nuestra base de datos desde el lenguaje de programación Scala. A continuación se muestran las importaciones que se deben hacer para poder realizar la carga de datos.
+```Scala
+libraryDependencies += "org.scalikejdbc" %% "scalikejdbc" % "4.0.0"
+libraryDependencies += "com.mysql" % "mysql-connector-j" % "8.0.31"
+libraryDependencies += "ch.qos.logback" % "logback-classic"  % "1.2.3"
+```
+```Scala
+import scalikejdbc._
+```
