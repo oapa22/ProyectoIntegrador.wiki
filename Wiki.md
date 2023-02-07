@@ -36,7 +36,29 @@
 | director              | String           | Almacenar el director de la película.                                        | Hay películas las cuales no cuentan con un director.                                                                                                                                     |
 
 ## **Lectura del CSV**
-Para realizar la lectura del CSV movie_dataset se ha utilizado la librería "scala-csv" y la librería ya integrada "File", gracias a estas dos librerías se ha podido leer el archivo CSV, lo que se ha hecho es usar la sentencia CSVReader y abrir el archivo usando File, luego de esto se ha podido guardar la data que hemos leído del CSV en una variable* a la cual se deberá especificar que también tiene que almacenar los títulos de las columnas, y para finalizar, la variable* anterior se ha guardado en otra variable* la cual usaremos para realizar los análisis exploratorios.
+En Scala contamos con librerías que nos facilitan mucho la tarea de leer un csv desde el lenguaje de programación. Para realizar la lectura del CSV movie_dataset se ha utilizado la librería "scala-csv" y la librería ya integrada "File". Para poder importar la librería “scala-csv” debemos de crear un proyecto Scala sbt, en el archivo que se crea automáticamente de nombre build.sbt debemos de incluir la sentencia que se muestra a continuación.
+```Scala
+libraryDependencies += "com.github.tototoshi" %% "scala-csv" % "1.3.10"
+```
+Una vez insertada la librería pasaremos a importarla a nuestro proyecto, para ello creamos un nuevo objeto Scala que nos servirá como Main, en dicho objeto debemos importar las dos librerías mencionadas anteriormente, tal como se ve en las siguientes líneas de código.
+```Scala
+import com.github.tototoshi.csv._
+import java.io.File
+```
+Gracias a la importación de estas dos librerías se ha podido leer el archivo CSV. Luego de esto, lo que se ha hecho es usar la sentencia CSVReader y abrir el archivo usando File, luego de esto se ha podido guardar la data que hemos leído del CSV en una variable a la cual se deberá especificar que también tiene que almacenar los títulos de las columnas, y para finalizar, la variable anterior se ha guardado en otra variable la cual usaremos para realizar los análisis exploratorios. El código para realizar lo mencionado anteriormente se muestra a continuación.
+```Scala
+val reader = CSVReader.open(new File("C:\\Users\\user\\IdeaProjects\\Avance1\\movie_dataset.csv"))
+val data = reader.allWithHeaders()
+reader.close()
+```
+Debemos de recordar que siempre tenemos que cerrar la variable que usamos para abrir el archivo csv. Una vez acabado todos estos pasos, ya podremos hacer los trabajos de limpieza y población, ya que el csv se encuentra dentro de la variable que hemos creado la cual tiene de nombre data.
+
+Para poder trabajar con los datos tipo JSON deberemos de importar una librería más, en nuestro caso se ha usado la librería “play-json”, ya que se nos hace muy intuitiva y sencilla de usar, a continuación, se mostrarán las sentencias necesarias para poder importar dicha librería.
+```Scala
+libraryDependencies += "com.typesafe.play" %% "play-json" % "2.9.3"
+import play.api.libs.json._
+import play.api.libs.json.{JsArray, JsValue, Json}
+```
 ## **Análisis exploratorio**
 Para realizar los análisis exploratorios se han divido las columnas del CSV en tres secciones: Columnas numéricas, Columnas de texto y Columnas JSON, esto se ha hecho porque las 3 columnas se deben trabajar de forma distinta.
 
