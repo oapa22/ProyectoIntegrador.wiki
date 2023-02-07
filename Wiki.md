@@ -176,7 +176,7 @@ Para solucionar este problema se han definido tres funciones, una para cada patr
   }
 ```
 Luego de tener listas las funciones procederemos a la limpieza de la columna crew, esto lo lograremos con la siguiente línea de código.
-``Scala
+```Scala
   val crew = data
     .map(row => row("crew"))
     .map(replacePattern2)
