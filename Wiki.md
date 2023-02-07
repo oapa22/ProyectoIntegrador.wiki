@@ -86,8 +86,8 @@ Además de esto, en la columna director existen nombres los cuales tienen caract
     .distinct
     .sorted
 ```
-Sin embargo, existen cadenas de tipo texto que no tiene un separador en específico, es decir, sus datos no están separados por una coma y no se sabe cuando es el final o el inició del siguiente dato. Esto ocurre con las columnas genre y cast.
-En el caso de la columna genre, como primer paso debemos usar el filter anterior para omitir las filas con datos vacíos, el paso siguiente es buscar en dicha columna cuales son los datos que deberían de ir juntos, en este caso, nos encontramos con “Science Fiction” y “TV Movie”, si no hicieramos la limpieza, estos datos se contarían por separado, cuando claramente tienen que ir juntos. Para solucionar esto, se ha usado la función replace, la cual nos permite encontrar los datos descritos anteriormente, para luego poder reemplazarlos por el mismo dato pero incluimos un guión en medio de las dos palabras, esto con el propósito de que el dato se tome como uno solo. Seguido de esto, debemos de separar todos los datos entre sí, para ello se ha usado la función split, lo que hace esta función es separar los datos que se encuentran dentro de una lista, para ello debemos de definirle el separador que se usará, en nuestro caso, genre está separado solo por espacios, por esta razón es que se le ha explicado a la función que separe los datos usando el espacio como separador. Gracias a dicha función ya tenemos todos los datos separados. Como resultado, el cual se muestra en la siguiente sentencia de código, tenemos una variable la cual almacena todos los tipos de géneros distintos que puede adquirir una película.
+Sin embargo, existen cadenas de tipo texto que contienen varios datos en la misma cadena, y además, no cuentan con un separador en específico, es decir, sus datos no están separados por una coma y no se sabe cuando es el final o el inició del siguiente dato. Esto ocurre con las columnas genre y cast.
+En el caso de la columna genre, como primer paso debemos usar el filter mostrado anteriormente para omitir las filas con datos vacíos, el paso siguiente es buscar en dicha columna cuales son los datos que deberían de ir juntos, en este caso, nos encontramos con “Science Fiction” y “TV Movie”, si no hicieramos la limpieza, estos datos se contarían por separado, cuando claramente tienen que ir juntos. Para solucionar esto, se ha usado la función replace, la cual nos permite encontrar los datos descritos anteriormente, para luego poder reemplazarlos por el mismo dato pero incluimos un guión en medio de las dos palabras, esto con el propósito de que el dato se tome como uno solo. Seguido de esto, debemos de separar todos los datos entre sí, para ello se ha usado la función split, lo que hace esta función es separar los datos que se encuentran dentro de una lista, para ello debemos de definirle el separador que se usará, en nuestro caso, genre está separado solo por espacios, por esta razón es que se le ha explicado a la función que separe los datos usando el espacio como separador. Gracias a dicha función ya tenemos todos los datos separados. Como resultado, el cual se muestra en la siguiente sentencia de código, tenemos una variable la cual almacena todos los tipos de géneros distintos que puede adquirir una película.
 ```Scala
 val preGenreData = data
 .flatMap(x => x.get("genres"))
@@ -209,3 +209,60 @@ libraryDependencies += "ch.qos.logback" % "logback-classic"  % "1.2.3"
 ```Scala
 import scalikejdbc._
 ```
+Una vez hecho esto, debemos de conectarnos a nuestra base de datos, en la cual previamente se deben de haber creado las respectivas tablas. La sentencia de código para realizar esta operación se muestra a continuación.
+```Scala
+  Class.forName("com.mysql.cj.jdbc.Driver")
+  ConnectionPool.singleton("jdbc:mysql://localhost:3306/MoviePI",
+    "root", "oapa22")
+  implicit val session: DBSession = AutoSession
+```
+Como se puede apreciar, aquí hacemos uso de la librería mysql-connector-j, debemos de especificarle cual es la base de datos a usar, además de nuestro usuario y contraseña de MySQL.
+El trabajo de poblar la base de datos se puede realizar de dos métodos distintos, mediante scripts SQL o mediante lenguaje de programación. En este caso, se explicará como poblar la tabla que se crea con la relación muchos a muchos entre la tabla Movie y la tabla Production_Company, en primer lugar, debemos de crear una case class, el propósito de esto es facilitarnos el reconocer cada dato que se encuentra dentro de la lista a la cual almacenaremos el IdMovie de la película y el idProductionCompany de las compañías participantes dentro de la película. La creación de esta case class se muestra a continuación.
+```Scala
+  case class MoviePC(idMovie: Int,
+                     idPC: Int)
+```
+Luego de esto deberemos de guardar el id de la película y el id de las compañías que participan en dicha película, esto se logra con la sentencia de código mostrada a continuación.
+```Scala
+  val preMoviePCData = data
+    .map(x => (x("id"), Json.parse(x("production_companies"))))
+    .map(x => (x._1, x._2 \\ "id"))
+    .flatMap(x => x._2.map((x._1, _)))
+    .map(x => (x._1.toInt, x._2.as[Int]))
+    .sortBy(_._1)
+```
+Seguido, tendremos que mapear esta lista para que podamos usar el case class creado anteriormente.
+```Scala
+val moviePCData = preMoviePCData.map { case (idMoviePC, idPC) => MoviePC(idMoviePC, idPC) }
+```
+Las sentencias de código mostradas anteriormente nos servirán tanto para el método de inserción de datos usando scripts SQL como también mediante lenguaje de programación. Ahora, si queremos utilizar el método de scripts SQL, lo primero que debemos hacer es
+guardar la sentencia SQL para realizar los inserts dentro de una variable que usaremos más adelante, además de esto, debemos de realizar un stripMargin a dicha sentencia, esto es porque en la sentencia se logran apreciar unas líneas verticales, y esto nos ayudará a quitarlas. El código para guardar la sentencia SQL en una variable se muestra a continuación.
+```Scala
+  val SQL_INSERT_PATTERN_MOVIEPC =
+    """INSERT INTO `Company_Movie`(`Movies_idMovie`, `Production_Company_idProduction_Company`)
+      |VALUES
+      |(%d, %d);
+      |""".stripMargin
+```
+Debemos de tener en cuenta de qué tipo de dato son los valores que se insertarán en la tabla, para este caso se han introducido dos valores de tipo entero, por esta razón se ha colocado "%d" en la sentencia VALUES, si el dato a ingresar es tipo decimal deberemos de usar "%f", y por último, si el dato a ingresar es tipo cadena deberemos de usar "'%s'".
+El siguiente paso es usar la lista con la cual hemos mapeado el case class, a dicha lista le volveremos a realizar un mapeo para aplicar la sentencia SQL a cada fila de la lista, aquí es donde entra en juego el case class, ya que, en vez de especificar la posición en la que se encuentra el dato, debemos de colocar el nombre que le hemos puesto al dato, tal como se muestra a continuación.
+```Scala
+  val scriptMoviePC = moviePCData
+    .map(moviepc => SQL_INSERT_PATTERN_MOVIEPC.formatLocal(java.util.Locale.US,
+      moviepc.idMovie,
+      moviepc.idPC
+    ))
+```
+Una vez que hayamos creado la variable con todos los inserts necesarios pasaremos a la creación del archivo en el cual se guardarán dichas sentencias SQL. En la sentencia de código a continuación, se especifica la ruta en donde se encontrará el archivo, además de especificar su nombre y el tipo de archivo, en nuestro caso se ha creado un archivo .sql de nombre "moviepc_insert". En la línea de código siguiente, si el archivo a crear ya se encuentra creado, el código lo borrará, para así poder crear uno nuevo.
+```Scala
+  val scriptFileMoviePC = new File("C:\\Users\\user\\Desktop\\newSql\\moviepc_insert.sql")
+  if(scriptFileMoviePC.exists()) scriptFileMoviePC.delete()
+```
+El último paso es escribir las sentencias SQL en el archivo creado anteriormente. Debemos de especificar con que formato se escribirá dicho archivo, la sentencia de código para realizar este paso se muestra a continuación.
+```Scala
+  scriptMoviePC.foreach(insert =>
+    Files.write(Paths.get("C:\\Users\\user\\Desktop\\newSql\\moviepc_insert.sql"), insert.getBytes(StandardCharsets.UTF_8), StandardOpenOption.CREATE, 
+    StandardOpenOption.APPEND)
+  )
+```
+Como se puede apreciar en las sentencias de código siguientes, para poder cargar los datos desde lenguaje de programación se debe de escribir la sentencia SQL tal cual lo haríamos desde la misma base de datos, con la diferencia de que lo estamos haciendo desde un lenguaje de programación. En primer lugar, deberemos de mapear la lista para que se ejecute la secuencia SQL con cada elemento de dicha lista, como segundo paso, usaremos el case class creado anteriormente para especificar los valores a insertar de una forma más cómoda, y por último, utilizaremos las sentencias update y apply para actualizar la base de datos y aplicar las sentencias descritas anteriormente.
