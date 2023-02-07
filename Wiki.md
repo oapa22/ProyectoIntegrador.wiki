@@ -97,5 +97,95 @@ libraryDependencies += "com.lihaoyi" %% "requests" % "0.8.0"
 ```Scala
 import requests.Response
 ```
-Una vez importada la librería podemos empezar a trabajar con el servicio MeaningCloud, para ello usaremos una sentencia de código la cual, con cada fila de la columna que mandemos al servicio, nos devolverá una nueva lista, la misma fila mandada anteriormente con la diferencia de que dicha fila si está separada por comas. El código a usar se encuentra en la figura siguiente, donde habrá que rellenar el apartado “key” con la con la API-KEY que se genera al crearse una cuenta de MeaningCloud.
+Una vez importada la librería podemos empezar a trabajar con el servicio MeaningCloud, para ello usaremos una sentencia de código la cual, con cada fila de la columna que mandemos al servicio, nos devolverá una nueva lista, la misma fila mandada anteriormente con la diferencia de que dicha fila si está separada por comas. El código a usar se encuentra a continuación, donde habrá que rellenar el apartado “key” con la con la API-KEY que se genera al crearse una cuenta de MeaningCloud.
+```Scala
+  def actorsNames(dataRaw: String): Option[String] = {
+    val response: Response = requests
+      .post("http://api.meaningcloud.com/topics-2.0",
+        data = Map("key" -> "TU API-KEY",
+          "lang" -> "en",
+          "txt" -> dataRaw,
+          "tt" -> "e"),
+        headers = Map("content-type" -> "application/x-www-form-urlencoded"))
+    Thread.sleep(550)
+    if(response.statusCode == 200) {
+      Option(response.text)
+    } else
+      Option.empty
+  }
+```
+Luego de esto pasaremos a la limpieza de la columna cast, para lograr esto usaremos el código mostrado a continuación.
+```Scala
+  val cast = data
+    .map(row => row("cast"))
+    .filter(_.nonEmpty)
+    .map(StringContext.processEscapes)
+    .map(actorsNames)
+    .map(json => Try(Json.parse(json.get)))
+    .filter(_.isSuccess)
+    .map(_.get)
+    .flatMap(json => json("entity_list").as[JsArray].value)
+    .map(_("form"))
+    .map(data => data.as[String])
+    .toSet
+```
+Lo que se hace en el código es guardar todas las filas de la columna cast en una variable, luego, llamaremos al servicio MeaningCloud para que nos separé todos los nombres de los actores por comas, una vez hecho esto, filtraremos todos los datos que hayan sido validados correctamente, para luego quitar los nombres repetidos usando la sentencia .toSet. En resumen, gracias al código anterior, hemos guardado todos los nombres de los actores en una sola variable.
+
+Por último, tenemos a las columnas tipo JSON, en específico a la columna crew. El problema con esta columna es que usa un formato el cual es válido solo para JavaScript. Normalmente, el delimitador de un JSON es la comilla doble, sin embargo, la columna crew tiene como delimitador comillas simples. Además de esto, la solución a este problema no es simplemente reemplazar todas las comillas simples por comillas dobles, esto es porque, dentro de crew existen nombres los cuales llevan comillas simples y comillas dobles en sus nombres, y, a la hora de hacer el reemplazo entre las comillas, habrán filas las cuales no quedarán como un JSON válido. Para arreglar este problema se han definido tres patrones que se repiten entre estas filas conflictivas.
+
+Como primer patrón tenemos los nombres como “Mónica O’Brien”, como se puede observar, su nombre lleva una comilla simple, y si la reemplazamos por comilla doble, el nombre se convertiría en “Monica O”Brien”. Ahora tenemos una comilla doble que marca el final del delimitador a la derecha de la letra O, y fuera de este tenemos otro delimitador del final. Esto provoca que el JSON pase a ser un JSON no válido.
+
+Como segundo y tercer patrón tenemos los nombres que llevan comillas dobles dentro de ellos, en el segundo patrón se encuentran aquellos nombres que llevan dichas comillas dobles a la mitad de su nombre, como, por ejemplo, “Mark “Tubby” Taylor”, y como tercer patrón tenemos los nombres que llevan comillas dobles al inicio de su nombre, como, por ejemplo, ““Weird Al” Yankovic”. Como se mencionó anteriormente, esto provoca que el final del JSON este en un sitio donde no debería de estar, y como resultado nos provoca que El JSON pase a ser un JSON no válido.
+
+Para solucionar este problema se han definido tres funciones, una para cada patrón, las cuales nos ayudarán a reemplazar estos caracteres por caracteres de escape, los caracteres de escape nos ayudarán a escribir comillas dobles y comillas simples en un formato distinto, para que a la hora de reemplazar estos valores no ocurran los errores mencionares anteriormente. A continuación, se mostrarán las funciones las cuales nos harán este proceso.
+```Scala
+  def replacePattern1(original : String) : String = {
+    var txtOr = original
+    val pattern: Regex = "(\\s\"(.*?)\",)".r
+
+    for(m <- pattern.findAllIn(original)) {
+      val textOriginal = m
+      val replacementText = m.replace("'", "-u0027")
+      txtOr = txtOr.replace(textOriginal, replacementText)
+    }
+    txtOr
+  }
+```
+```Scala
+  def replacePattern2(original : String) : String = {
+    var txtOr = original
+    val pattern: Regex = "([a-z]\\s\"(.*?)\"\\s*[A-Z])".r
+    for(m <- pattern.findAllIn(original)) {
+      val textOriginal = m
+      val replacementText = m.replace("\"", "-u0022")
+      txtOr = txtOr.replace(textOriginal, replacementText)
+    }
+    txtOr
+  }
+```
+```Scala
+  def replacePattern3(original : String) : String = {
+    var txtOr = original
+    val pattern: Regex = "(:\\s'\"(.*?)',)".r
+    for(m <- pattern.findAllIn(original)) {
+      val textOriginal = m
+      val replacementText = m.replace("\"", "-u0022")
+      txtOr = txtOr.replace(textOriginal, replacementText)
+    }
+    txtOr
+  }
+```
+Luego de tener listas las funciones procederemos a la limpieza de la columna crew, esto lo lograremos con la siguiente línea de código.
+``Scala
+  val crew = data
+    .map(row => row("crew"))
+    .map(replacePattern2)
+    .map(replacePattern)
+    .map(replacePattern3)
+    .map(text => text.replace("'", "\""))
+    .map(text => text.replace("-u0027", "'"))
+    .map(text => text.replace("-u0022", "\\\""))
+    .map(text => Json.parse(text))
+```
+Como se puede apreciar, se han llamado a las funciones por un orden en específico, siendo el patrón dos el primero en ser llamado, para luego seguir con el patrón uno y finalizar con el patrón tres, esto se hace porque, de llamarlos en un orden distinto, los caracteres a reemplazar no serían reemplazados correctamente, provocando así que la fila se vuelva un JSON no válido. Una vez terminada la limpieza de la columna crew, se ha finalizado con la limpieza de datos desde el lenguaje de programación Scala. 
 ## **Trabajo con base de datos**
