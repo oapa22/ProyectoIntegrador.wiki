@@ -35,7 +35,6 @@
 | crew                  | JSON             | Almacenar las personas encargadas en la producción de la película.           | Se almacena el nombre, género, departamento, trabajo, credit_id y su id de cada persona que haya participado en la producción de la película.                                            |
 | director              | String           | Almacenar el director de la película.                                        | Hay películas las cuales no cuentan con un director.                                                                                                                                     |
 
-no final
 ## **Lectura del CSV**
 Para realizar la lectura del CSV movie_dataset se ha utilizado la librería "scala-csv" y la librería ya integrada "File", gracias a estas dos librerías se ha podido leer el archivo CSV, lo que se ha hecho es usar la sentencia CSVReader y abrir el archivo usando File, luego de esto se ha podido guardar la data que hemos leído del CSV en una variable* a la cual se deberá especificar que también tiene que almacenar los títulos de las columnas, y para finalizar, la variable* anterior se ha guardado en otra variable* la cual usaremos para realizar los análisis exploratorios.
 ## **Análisis exploratorio**
@@ -49,7 +48,6 @@ Para las Columnas JSON, se ha tenido que realizar una investigación aparte sobr
 
 Para realizar los gráficos se ha usado la librería "evilplot", dicha librería nos da la opción de hacer distintos tipos de gráficos, como un gráfico de barras o gráficos de pastel. Para la mayoría de las columnas, se ha decidido realizar los gráficos en base a un top 10 de mayores y menores apariciones de los datos dentro de las películas, los cuales se muestran a continuación:
 
-*graficos*
 ## **Limpieza**
 Dentro del CSV existen dos columnas las cuales tienen que ser limpiadas, las cuales son "cast" y "crew". En el caso de la columna "cast", el problema que tiene es que los nombres de los actores no tienen un separador en específico, sino que están separados por un espacio, entonces, si usamos el espacio como un separador, se separarán el nombre de los apellidos de los actores, además, hay actores los cuales tienen solo un nombre, o también, actores que contengan más de tres nombres. Para solucionar este problema se ha usado el servicio de "MeaningCloud", el cual nos permite mandar la cadena de texto con los nombres de los actores y el servicio separará los actores. Para esto se deberá importar la librería "requests", perteneciente al servicio de "MeaningCloud". Para utilizar el servicio dentro de nuestro proyecto se ha creado una función la cual permite separar el nombre de los actores, en dicha función se necesita nuestra API KEY, la cual la podremos obtener desde la página de "MeaningCloud", luego, se llama a la función haciendo un mapeo con las filas de cada una de las películas. Como resultado obtendremos una lista de los nombres de los actores y la id de la película en donde actúan.
 
