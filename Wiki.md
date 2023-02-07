@@ -265,4 +265,15 @@ El último paso es escribir las sentencias SQL en el archivo creado anteriorment
     StandardOpenOption.APPEND)
   )
 ```
-Como se puede apreciar en las sentencias de código siguientes, para poder cargar los datos desde lenguaje de programación se debe de escribir la sentencia SQL tal cual lo haríamos desde la misma base de datos, con la diferencia de que lo estamos haciendo desde un lenguaje de programación. En primer lugar, deberemos de mapear la lista para que se ejecute la secuencia SQL con cada elemento de dicha lista, como segundo paso, usaremos el case class creado anteriormente para especificar los valores a insertar de una forma más cómoda, y por último, utilizaremos las sentencias update y apply para actualizar la base de datos y aplicar las sentencias descritas anteriormente.
+Una vez acabado el último paso podemos dirigirnos a la dirección en la cual se ha guardado el archivo y verificar que se hallan hecho todos los inserts.
+
+En el caso de querer usar el método de población de datos mediante lenguaje de programación, deberemos escribir la sentencia SQL tal cual lo haríamos desde la misma base de datos, con la diferencia de que lo estamos haciendo desde un lenguaje de programación. En primer lugar, la lista a la cual le hemos mapeado el case class la volveremos a mapear, para que se ejecute la secuencia SQL con cada fila de dicha lista, como segundo paso, usaremos el case class creado anteriormente para especificar los valores a insertar de una forma más cómoda, y por último, utilizaremos las sentencias update y apply para actualizar la base de datos y aplicar las sentencias descritas anteriormente.
+```Scala
+  moviePCData.map(x => sql"""
+    INSERT INTO `Company_Movie`(`Movies_idMovie`, `Production_Company_idProduction_Company`)
+    VALUES
+    (${x.idMovie}, ${x.idPC})
+    """.stripMargin
+    .update
+    .apply())
+```
