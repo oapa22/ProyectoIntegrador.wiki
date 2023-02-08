@@ -96,6 +96,24 @@ Para realizar los gráficos se ha usado la librería "evilplot", dicha librería
 </p>
 </div>
 
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072701537710788639/voteAvgMay.png" width="800px">
+</p>
+</div>
+
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072701697966751774/voteCountMay.png" width="800px">
+</p>
+</div>
+
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072701894687989760/releaseDates.png" width="800px">
+</p>
+</div>
+
 ## **Limpieza**
 Se han definido distintos tipos de limpieza que se realizarán. En primer lugar, tenemos a las columnas numéricas y de texto, uno de los problemas encontradas con estas columnas es que hay datos vacíos, y a la hora de hacer análisis descriptivos ese dato vacío nos lanzará una excepción. Para arreglar este problema, debemos de aplicar un filter, el cual omitirá los datos que estén vacíos, como se muestra a continuación.
 ```Scala
