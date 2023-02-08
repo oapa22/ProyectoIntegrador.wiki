@@ -87,12 +87,43 @@ Para obtener el promedio debemos usar las sentencias de código descritas anteri
   println(prom(promsinCerosBudget))
   println("")
 ```
-Para las Columnas de texto, se han hecho distribuciones de frecuencia, en donde especificamos el datos que más o menos se repitan entre las distintas películas.
 
-Para las Columnas JSON, se ha tenido que realizar una investigación aparte sobre como manejar el formato JSON y buscar una librería que nos ayude a realizar este trabajo, entonces, se ha decidido trabajar con la librería "play-json", la cual nos ayudará a convertir una cadena de texto en un dato tipo JSON, para así poder manejar los datos que contiene el JSON de forma individual, para este caso, aunque hayan datos dentro del JSON los cuales son numéricos, son solo un identificador, y se deben de omitir a la hora de realizar las estadísticas básicas, entonces, se deberán manejar los datos del JSON de igual forma que se ha hecho con las Columnas de texto, es decir, se deben de realizar las distribuciones de frecuencia.
-Para realizar los gráficos se ha usado la librería "evilplot", dicha librería nos da la opción de hacer distintos tipos de gráficos, como un gráfico de barras o gráficos de pastel. 
-
-
+Para realizar los gráficos se ha usado la librería "evilplot", dicha librería nos da la opción de hacer distintos tipos de gráficos, como un gráfico de barras o gráficos de pastel. Para importar la librería pondremos las siguientes dependencias e importaciones en nuestro programa.
+```Scala
+libraryDependencies += "io.github.cibotech" %% "evilplot" % "0.8.1"
+```
+```Scala
+import com.cibo.evilplot._
+import com.cibo.evilplot.plot._
+import com.cibo.evilplot.plot.{BarChart, Histogram}
+import com.cibo.evilplot.plot.aesthetics.DefaultTheme.{DefaultElements, DefaultTheme, defaultTheme}
+```
+Ahora, para la generación de los gráficos previamente deberemos de mapear los datos de la lista a dato tipo decimal, si no realizamos esto el gráfico no funcionará, ya que para la librería los datos tienen que ser siempre tipo decimal, lo siguiente a esto es juntar los datos de la columna presupuesto junto con los de la columna título, esto para que en el gráfico nos muestre el presupuesto de la película y el título de la misma. Por último crearemos dos variables, en una de ellas se guardarán los valores, y en la otra se guardarán los nombres de las películas de dichos valores.
+```Scala
+  val preBudget = data.flatMap(x => x.get("budget")).map(_.toDouble)
+  val datosBudget = titulo.zip(preBudget)
+  val budget = datosBudget.groupBy {
+    case (nombre, ganancias) => (nombre, ganancias)
+  }.map {
+    case (nombre, ganancias) => (nombre._1, nombre._2)
+  }.toList.sortBy(_._2).reverse
+  val budgetValues = budget.take(10).map(_._2).map(_.toDouble)
+  val budgetLabels = budget.take(10).map(_._1)
+```
+El gráfico que se usará es un BarChart, con el crearemos un gráfico de barras. Lo primero que haremos es enviar como parámetro los valores que tendrá el gráfico, seguido escribiremos el título del gráfico, en la sección xAxis ubicaremos la lista de los títulos de las películas, los cuales coinciden con los valores enviados anteriormente como parámetro. En la sección ybounds se definirá un límite de inicio para los valores, esta sección no es obligatoria, en este caso se ha usado para que la gráfica generada tenga mejor presentación. En la sección yLabel se define el mensaje que irá en la parte izquierda de la gráfica, este mensaje sirve como indicador de que significa el dato que se encuentra allí. Y por último, se crea un nuevo archivo en donde se guardará el gráfico.
+```Scala
+  BarChart(budgetValues)(theme)
+    .title("Películas con mayor presupuesto")(theme)
+    .xAxis(budgetLabels)(theme)
+    .yAxis()(theme)
+    .ybounds(225000000)
+    .frame()(theme)
+    .yLabel("Presupuesto en $")(theme)
+    .bottomLegend()(theme)
+    .render()(theme)
+    .write(new File("C:\\Users\\user\\Desktop\\histogramas\\budgetMay.png"))
+```
+A continuación se mostrarán los gráficos pertenecientes a las columnas numéricas.
 <div>
 <p style = 'text-align:center;'>
 <img src="https://cdn.discordapp.com/attachments/219593930495229952/1072698902463127612/budgetMay.png" width="800px">
@@ -135,8 +166,9 @@ Para realizar los gráficos se ha usado la librería "evilplot", dicha librería
 </p>
 </div>
 
-texto
+Para las Columnas de texto, se han hecho distribuciones de frecuencia, en donde especificamos el datos que más o menos se repitan entre las distintas películas.
 
+Para las Columnas JSON, se ha tenido que realizar una investigación aparte sobre como manejar el formato JSON y buscar una librería que nos ayude a realizar este trabajo, entonces, se ha decidido trabajar con la librería "play-json", la cual nos ayudará a convertir una cadena de texto en un dato tipo JSON, para así poder manejar los datos que contiene el JSON de forma individual, para este caso, aunque hayan datos dentro del JSON los cuales son numéricos, son solo un identificador, y se deben de omitir a la hora de realizar las estadísticas básicas, entonces, se deberán manejar los datos del JSON de igual forma que se ha hecho con las Columnas de texto, es decir, se deben de realizar las distribuciones de frecuencia.
 
 <div>
 <p style = 'text-align:center;'>
