@@ -170,6 +170,33 @@ Para las Columnas de texto, se han hecho distribuciones de frecuencia, en donde 
 
 Para las Columnas JSON, se ha tenido que realizar una investigación aparte sobre como manejar el formato JSON y buscar una librería que nos ayude a realizar este trabajo, entonces, se ha decidido trabajar con la librería "play-json", la cual nos ayudará a convertir una cadena de texto en un dato tipo JSON, para así poder manejar los datos que contiene el JSON de forma individual, para este caso, aunque hayan datos dentro del JSON los cuales son numéricos, son solo un identificador, y se deben de omitir a la hora de realizar las estadísticas básicas, entonces, se deberán manejar los datos del JSON de igual forma que se ha hecho con las Columnas de texto, es decir, se deben de realizar las distribuciones de frecuencia.
 
+Para la realización de estas distribuciones de frecuencia se tiene que realizar un groupBy, esto con el propósito de obtener la cantidad de veces que se repite un valor en la lista, en este caso, se analizará la columna status. Una vez tengamos los datos agrupados, podemos obtener cual es el dato que más o menos se repita dentro de la lista, esto se logra haciendo un minBy o maxBy, y como parámetro seleccionaremos la posición en donde se encuentre el dato numérico que hace referencia a la cantidad de veces que se repite un dato dentro de la lista. Luego de esto guardaremos en dos variables distintas el nombre del dato y las veces que se repite el mismo. Estas variables se usarán más adelante para la creación de las gráficas, a continuación se mostrarán las líneas de código descritas anteriormente.
+```Scala
+  val status = data.flatMap(x => x.get("status"))
+  val estados = status.groupBy {
+    case nombre => nombre
+  }.map {
+    case nombre => (nombre._1, nombre._2.size)
+  }.toList.sortBy(_._2)
+  println("\nLista de los distintos tipos de estado: " + estados)
+  println("Estado menos usado: " + estados.minBy(_._2))
+  println("Estado más usado: " + estados.maxBy(_._2))
+  val estadosValues = estados.take(10).map(_._2).map(_.toDouble)
+  val estadosLabels = estados.take(10).map(_._1)
+```
+En este caso para la creación de la gráfica se ha decidido trabajar con una diagrama tipo pastel, esto es porque en la lista solo existen tres datos distintos, en el caso de que hayan más se trabajaría con otro tipo de gráfica. Además, la diferencia entre los datos es muy grande, para estos casos hay que usar algún sistema para convertir dichos datos a datos más pequeños, y que la diferencia no sea tan grande. Para ello se ha usado una función que convierte los datos de la lista en su raíz cúbica, esto se hace para que la gráfica obtenga una mejor presentación. Luego de esto pasaremos a la creación del gráfico, como parámetros enviaremos una nueva variable, en la cual tendremos el nombre del dato y las veces que se repite, seguido de esto definiremos el título de la gráfica, y por último crearemos el archivo en donde se guardará dicha gráfica, a continuación las líneas de código que generán la gráfica.
+```Scala
+  def cbrt(x: Double): Double = java.lang.Math.cbrt(x)
+  val estados2 = estadosLabels.zip(estadosValues.map(x => cbrt(x)))
+
+  PieChart(estados2)(theme)
+    .title("Estados de películas")(theme)
+    .rightLegend()(theme)
+    .render()(theme)
+    .write(new File("C:\\Users\\user\\Desktop\\histogramas\\test\\estados3.png"))
+```
+A continuación se presentarán los gráficos pertenecientes a las columnas tipo texto.
+
 <div>
 <p style = 'text-align:center;'>
 <img src="https://cdn.discordapp.com/attachments/219593930495229952/1072703727020015747/generosMay.png" width="800px">
