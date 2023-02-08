@@ -66,11 +66,32 @@ Para realizar los análisis exploratorios se han divido las columnas del CSV en 
 
 Para las Columnas numéricas, se han hecho estadísticas básicas, las cuales son el mayor, menor y el promedio de los valores numéricos, sin embargo, para muchas de estas columnas las filas que contengan valores "0" no son relevantes en las estadísticas, entonces, se ha omitido dicho valor y se han hecho las estadísticas sin tener en cuenta el valor "0". Se han omitido las columnas "id" e "index", ya que, aunque son datos numéricos, dichos datos actúan como un identificador, y no un valor que tenga que ser analizado para realizar las estadísticas básicas.
 
+Para realizar las estadísticas básicas se ha guardado el valor, en este caso de la columna budget, dentro de una variable. Mapeamos el valor a numero decimal y luego usando .max obtenemos el valor máximo de dicha columna. Para obtener el valor mínimo de la columna antes debemos filtrar, si es necesario, los valores que sean el número 0. La filtración depende del contexto de la columna, y por último, debemos de usar .min para obtener el menor valor de la lista.
+
+Para obtener el promedio debemos usar las sentencias de código descritas anteriormente, con la diferencia de que no usaremos el .max o .min, ya que necesitamos la lista completa y no solo un valor. Para realizar la operación del cálculo del promedio se ha creado una función la cual recibe una lista de números decimales, los suma y los divide por la longitud de la lista. Los códigos descritos anteriormente se muestran a continuación.
+
+```Scala
+  val prom = (valores : List[Double]) => valores.sum.toDouble/valores.length
+  //MAYOR
+  val mayorBudget = data.flatMap(x => x.get("budget")).map(_.toDouble).max
+  println("Mayor: "+mayorBudget)
+  //MENOR
+  val menorBudget = data.flatMap(x => x.get("budget")).map(_.toDouble).filter(x => x != 0).min
+  println("Menor: "+menorBudget)
+  //PROMEDIO
+  val promconCerosBudget = data.flatMap(x => x.get("budget")).map(_.toDouble)
+  val promsinCerosBudget = data.flatMap(x => x.get("budget")).map(_.toDouble).filter(x => x != 0)
+  print("Promedio con ceros: ")
+  println(prom(promconCerosBudget))
+  print("Promedio sin ceros: ")
+  println(prom(promsinCerosBudget))
+  println("")
+```
 Para las Columnas de texto, se han hecho distribuciones de frecuencia, en donde especificamos el datos que más o menos se repitan entre las distintas películas.
 
 Para las Columnas JSON, se ha tenido que realizar una investigación aparte sobre como manejar el formato JSON y buscar una librería que nos ayude a realizar este trabajo, entonces, se ha decidido trabajar con la librería "play-json", la cual nos ayudará a convertir una cadena de texto en un dato tipo JSON, para así poder manejar los datos que contiene el JSON de forma individual, para este caso, aunque hayan datos dentro del JSON los cuales son numéricos, son solo un identificador, y se deben de omitir a la hora de realizar las estadísticas básicas, entonces, se deberán manejar los datos del JSON de igual forma que se ha hecho con las Columnas de texto, es decir, se deben de realizar las distribuciones de frecuencia.
+Para realizar los gráficos se ha usado la librería "evilplot", dicha librería nos da la opción de hacer distintos tipos de gráficos, como un gráfico de barras o gráficos de pastel. 
 
-Para realizar los gráficos se ha usado la librería "evilplot", dicha librería nos da la opción de hacer distintos tipos de gráficos, como un gráfico de barras o gráficos de pastel. Para la mayoría de las columnas, se ha decidido realizar los gráficos en base a un top 10 de mayores y menores apariciones de los datos dentro de las películas, los cuales se muestran a continuación:
 
 <div>
 <p style = 'text-align:center;'>
