@@ -277,3 +277,4 @@ En el caso de querer usar el método de población de datos mediante lenguaje de
     .update
     .apply())
 ```
+Para comprobar que los datos se han insertado correctamente en la base de datos deberemos ir al IDE con el cual trabajos MySQL y verificar que las tablas esten pobladas. Para este proyecto se ha decidido poblar la base de datos utilizando el método de inserción mediante lenguaje de programación, esto es porque nos resultaba más cómodo y sencillo hacerlo por dicho método.
