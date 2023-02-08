@@ -114,6 +114,70 @@ Para realizar los gráficos se ha usado la librería "evilplot", dicha librería
 </p>
 </div>
 
+texto
+
+
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072703727020015747/generosMay.png" width="800px">
+</p>
+</div>
+
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072705726973223022/idiomasMay.png" width="800px">
+</p>
+</div>
+
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072706357863649330/estados3.png" width="800px">
+</p>
+</div>
+
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072706538805923871/actores.png" width="800px">
+</p>
+</div>
+
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072708523735138324/directores.png" width="800px">
+</p>
+</div>
+
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072709845960110120/languages.png" width="800px">
+</p>
+</div>
+
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072710132720468019/pCompanies.png" width="800px">
+</p>
+</div>
+
+
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072710453387608064/pCountries.png" width="800px">
+</p>
+</div>
+
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072710726545850439/departamentos.png" width="800px">
+</p>
+</div>
+
+<div>
+<p style = 'text-align:center;'>
+<img src="https://cdn.discordapp.com/attachments/219593930495229952/1072710914152878170/generos3.png" width="800px">
+</p>
+</div>
+
 ## **Limpieza**
 Se han definido distintos tipos de limpieza que se realizarán. En primer lugar, tenemos a las columnas numéricas y de texto, uno de los problemas encontradas con estas columnas es que hay datos vacíos, y a la hora de hacer análisis descriptivos ese dato vacío nos lanzará una excepción. Para arreglar este problema, debemos de aplicar un filter, el cual omitirá los datos que estén vacíos, como se muestra a continuación.
 ```Scala
